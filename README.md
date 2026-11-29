@@ -1,5 +1,11 @@
 # @maxsoftlk/playwright-rca-reporter
 
+[![npm version](https://img.shields.io/npm/v/@maxsoftlk/playwright-rca-reporter.svg)](https://www.npmjs.com/package/@maxsoftlk/playwright-rca-reporter)
+[![CI](https://github.com/osandadeshan/playwright-rca-reporter/actions/workflows/ci.yml/badge.svg)](https://github.com/osandadeshan/playwright-rca-reporter/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/@maxsoftlk/playwright-rca-reporter.svg)](./LICENSE)
+[![node](https://img.shields.io/node/v/@maxsoftlk/playwright-rca-reporter.svg)](https://nodejs.org)
+[![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](./package.json)
+
 A Playwright reporter that answers **"why did this run fail?"** instead of listing 300 red tests.
 It groups failed, timed-out, interrupted, skipped and flaky tests by **root cause** using deterministic,
 rule-based classification, and writes:
@@ -11,6 +17,15 @@ rule-based classification, and writes:
 
 **No AI service, API key or subscription is involved.** The AI context files are generated entirely by this
 package; you paste them into whatever assistant you like. Zero runtime dependencies.
+
+![RCA report, dark theme](https://raw.githubusercontent.com/osandadeshan/playwright-rca-reporter/master/docs/report-dark.png)
+
+<details>
+<summary>Light theme</summary>
+
+![RCA report, light theme](https://raw.githubusercontent.com/osandadeshan/playwright-rca-reporter/master/docs/report-light.png)
+
+</details>
 
 ## Install
 
@@ -65,7 +80,7 @@ locator / skip reason) collapse into one group, so one broken locator used by 12
 - **Overview**: pass-rate ring, a plain-English headline ("21 failures trace back to 17 root causes"), the change since the
   previous run, six KPI tiles (total, passed, failed, skipped, flaky, root causes) with percentages, and a
   **Tests by category** chart.
-- **Root-cause table**: `#`, Execution status, Category, Root cause, Tests, Severity, Trend. Click a row to expand it in place
+- **Root-cause table**: No, Execution status, Category, Root cause, Severity, Trend, Tests. Click a row to expand it in place
   (no layout shift) and see the detailed description, the **AI fix context** (copy button + preview) and the affected tests
   with spec:line, project, retries, duration and trace/screenshot links.
 - **Tools**: search, filter by status / category / severity / project / spec, sort, expand/collapse all, copy all AI contexts,

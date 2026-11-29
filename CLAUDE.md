@@ -6,7 +6,7 @@
 
 ## What this is
 
-`@maxsoftlk/playwright-rca-reporter` — a custom **Playwright reporter** (npm package, v0.1.0, MIT, not yet published).
+`@maxsoftlk/playwright-rca-reporter` — a custom **Playwright reporter** (npm package, MIT; 0.1.0 published, 0.1.1 prepared).
 It groups failed / timed-out / interrupted / skipped / flaky tests by **deterministic, rule-based root cause** and writes:
 
 - `rca-report/index.html` — self-contained HTML report (no network, no external assets)
@@ -23,7 +23,7 @@ Zero runtime dependencies. There is intentionally no LLM classifier.
 - Milestones M1–M7 done: core classifier/grouping, HTML/JSON, AI context, history/CI, CLI, packaging, docs, workflows.
 - HTML report uses **design "D"** (dark default, hero + KPI tiles + category bars + expandable table) — see below.
 - Package name/scope: `@maxsoftlk/...` (was `@maxsoft/...` earlier; renamed everywhere). Owner must hold the npm scope `maxsoftlk`.
-- **NOT published. Never run `npm publish` yourself** — the owner publishes manually (see "Publishing").
+- 0.1.0 is live on npm (published by the owner). Version 0.1.1 (README badges + screenshots in `docs/`, `bin` fix) is prepared but **not yet published**. **Never run `npm publish` yourself** — the owner publishes manually (see "Publishing").
 - Gates last verified green: typecheck, eslint, 205 unit tests (coverage thresholds), integration test (4), `publint`, `attw`.
 
 ## Commands
@@ -92,7 +92,7 @@ The unit-test gate (including the classification-accuracy corpus) runs on **ever
   meta pills) -> 6 KPI tiles (Total, Passed, Failed, Skipped, Flaky, Root causes; each with % caption and share bar) ->
   "Tests by category" bars -> toolbar (search, status segmented buttons, category/severity/project/spec selects, sort, count) ->
   actions (expand/collapse all, copy all AI contexts, export CSV/JSON/Markdown, print) -> table.
-- Table columns: #, Execution status, Category, Root cause, Tests, Severity, Trend (+ chevron). Each row has a hidden detail row with
+- Table columns: No, Execution status, Category, Root cause, Severity, Trend, Tests (+ chevron). Each row has a hidden detail row with
   "Detailed description", "AI fix context" (copy button + preview), "Affected tests (n)" (spec:line, title, project, retries,
   duration, trace/screenshot links limited to a safe-path pattern).
 - **No layout shift is a requirement**: one `<tbody class="g">` per group, rows toggled with `hidden` in place (never re-rendered),

@@ -1,5 +1,10 @@
 # @maxsoftlk/playwright-rca-reporter
 
+## 0.1.1
+
+- Fix: the `playwright-rca` CLI is now installed (the `bin` path no longer has a leading `./`, which npm silently removed).
+- Docs: npm badges, report screenshots (dark and light) and a clearer package page; project guide for AI tools (`CLAUDE.md`, `AGENTS.md`).
+
 ## 0.1.0
 
 Initial release.
