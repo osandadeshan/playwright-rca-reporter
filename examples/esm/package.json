@@ -1,0 +1,7 @@
+{
+  "name": "rca-demo-esm",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Demo project with intentionally broken tests (not published)."
+}

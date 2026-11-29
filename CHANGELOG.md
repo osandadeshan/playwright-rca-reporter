@@ -1,0 +1,12 @@
+# @maxsoftlk/playwright-rca-reporter
+
+## 0.1.0
+
+Initial release.
+
+- Rule-based root-cause classification of failed, timed-out, interrupted, skipped and flaky tests (21 built-in rules, custom rules, fingerprint grouping).
+- Self-contained HTML report (dark by default with light/dark switch, hero + KPI tiles with percentages, tests-by-category chart, filterable table with in-place expandable rows and no layout shift, responsive and print-friendly), `rca-report.json`, `summary.md`.
+- Two labels per root cause: **Execution Status** (Failure / Skipped / Flaky) and **Category** (Locator change, Text change, API / backend, ...); custom rules can set `reason`.
+- Deterministic, redacted, size-capped AI fix-context Markdown per root cause (generated locally; no AI service required).
+- Run-over-run trend (new / recurring / fixed), GitHub step summary, opt-in webhook and thresholds.
+- `playwright-rca` CLI: `init`, `build`, `merge` (shard reports).

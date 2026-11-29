@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+*.tgz
+rca-report
+rca-report.json
+ai-context
+test-results
+playwright-report
+.rca-history.json
+.DS_Store
+
+# demo outputs
+examples/*/rca-report/
+examples/*/playwright-report/
+examples/*/test-results/
+examples/*/*.log
