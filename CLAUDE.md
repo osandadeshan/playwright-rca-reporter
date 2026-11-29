@@ -121,8 +121,9 @@ The unit-test gate (including the classification-accuracy corpus) runs on **ever
 1. npm account with 2FA; own the `maxsoftlk` scope (username or free org).
 2. Push to GitHub; set `repository`, `homepage`, `bugs` in `package.json`.
 3. `npm run build && npm run check:package && npm pack --dry-run`, then `npm login`, `npm publish --access public --dry-run`, then publish.
-4. Automated path: Changesets (`npx changeset`) + `.github/workflows/release.yml` (npm provenance, needs `NPM_TOKEN` or trusted publishing).
-5. CI (`.github/workflows/ci.yml`): Node 18/20/22, min/latest Playwright, Linux + Windows — these combinations have NOT been run locally.
+4. Local publishes must not enable provenance (it only works from CI); `publishConfig` has `access` only and the release workflow sets `NPM_CONFIG_PROVENANCE`. `bin` must be `dist/cli.js` without `./` (npm strips `./` bins).
+5. Automated path: Changesets (`npx changeset`) + `.github/workflows/release.yml` (npm provenance, needs `NPM_TOKEN` or trusted publishing).
+6. CI (`.github/workflows/ci.yml`): Node 18/20/22, min/latest Playwright, Linux + Windows — these combinations have NOT been run locally.
 
 ## Known limitations (keep README in sync)
 

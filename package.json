@@ -11,6 +11,12 @@
     "ai"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osandadeshan/playwright-rca-reporter.git"
+  },
+  "homepage": "https://github.com/osandadeshan/playwright-rca-reporter#readme",
+  "bugs": "https://github.com/osandadeshan/playwright-rca-reporter/issues",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -30,7 +36,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "playwright-rca": "./dist/cli.js"
+    "playwright-rca": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -77,7 +83,6 @@
     "vitest": "^5.1.2"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }
