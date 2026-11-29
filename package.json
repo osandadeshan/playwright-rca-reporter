@@ -10,6 +10,9 @@
     "rca",
     "ai"
   ],
+  "repository": { "type": "git", "url": "git+https://github.com/osandadeshan/playwright-rca-reporter.git" },
+  "homepage": "https://github.com/osandadeshan/playwright-rca-reporter#readme",
+  "bugs": "https://github.com/osandadeshan/playwright-rca-reporter/issues"
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
