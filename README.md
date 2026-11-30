@@ -8,15 +8,10 @@
 
 A Playwright reporter that answers **"why did this run fail?"** instead of listing 300 red tests.
 It groups failed, timed-out, interrupted, skipped and flaky tests by **root cause** using deterministic,
-rule-based classification, and writes:
+rule-based classification, and writes a searchable report plus a ready-to-paste fix brief for each cause.
 
-- `rca-report/index.html` – a self-contained, searchable report with dark/light themes (no network, no external assets)
-- `rca-report/rca-report.json` – machine-readable results (stable `schemaVersion`)
-- `rca-report/ai-context/*.md` – one **ready-to-paste fix brief per root cause** (error, call log, code excerpt, hints), redacted and size-capped
-- `rca-report/summary.md` – CI summary (also appended to `$GITHUB_STEP_SUMMARY`)
-
-**No AI service, API key or subscription is involved.** The AI context files are generated entirely by this
-package; you paste them into whatever assistant you like. Zero runtime dependencies.
+**No AI service, API key or subscription is involved.** Everything is generated locally by this package, and it has
+zero runtime dependencies.
 
 ![RCA report, dark theme](https://raw.githubusercontent.com/osandadeshan/playwright-rca-reporter/master/docs/report-dark.png)
 
@@ -27,32 +22,168 @@ package; you paste them into whatever assistant you like. Zero runtime dependenc
 
 </details>
 
+## Table of contents
+
+- [The problem](#the-problem)
+- [How this reporter solves it](#how-this-reporter-solves-it)
+- [Advantages](#advantages)
+- [How it works (architecture)](#how-it-works-architecture)
+- [Install](#install)
+- [Add it to your Playwright TypeScript project](#add-it-to-your-playwright-typescript-project)
+- [What you get](#what-you-get)
+- [The HTML report](#the-html-report) · [Configuration](#configuration) · [AI fix context](#ai-fix-context) ·
+  [History and trend](#history-and-trend) · [CI](#ci) · [CLI](#cli) · [FAQ](#faq-and-troubleshooting) ·
+  [Limitations](#limitations)
+
+## The problem
+
+When a suite fails, Playwright's standard reports list every failing test separately. In practice:
+
+- **One cause, many failures.** A renamed `data-testid` or a down API can turn 40 tests red. You read 40 near-identical
+  stack traces to learn there is one thing to fix.
+- **Triage is manual and repetitive.** Someone has to open each failure, decide whether it is a locator change, a
+  backend outage, bad test data, a timing issue or a real bug, and group them mentally.
+- **Skips hide risk.** `test.skip` and `test.fixme` with no reason, or tests that never ran because a dependency failed,
+  quietly erode coverage.
+- **Flaky tests blur the picture.** A test that passed on retry is easy to miss, and it is not a failure but it is not
+  healthy either.
+- **Context for fixing is scattered.** To ask a teammate or an AI assistant for help you copy the error, the call log,
+  the code and the environment by hand, and you must remember to strip secrets first.
+- **No trend.** It is hard to see whether this run has new problems or the same ones as last week.
+
+## How this reporter solves it
+
+1. **Collects** the final outcome of every test when the run ends (retries are handled: a test that passed on retry is
+   _flaky_, never counted as a failure).
+2. **Classifies** each non-passing test with an ordered, rule-based engine (first match wins). It looks at the error
+   message, call log, stack, annotations, status and URL, and extracts signals such as the failing locator or HTTP status.
+3. **Groups** tests that share a root cause: same rule plus a normalized fingerprint (numbers, ids, timestamps and
+   quoted values are neutralized). One broken locator used by 12 tests becomes **one** root cause with 12 affected tests.
+4. **Labels** each root cause twice: an **Execution Status** (Failure / Skipped / Flaky) and a **Category** that says
+   why (Locator change, Text change, API / backend, Test data, Timing / performance, ...).
+5. **Explains and prepares the fix**: a plain-language description, a fix strategy, severity and confidence, and a
+   Markdown brief with the error, call log, code excerpt and your project conventions, redacted and size-capped.
+6. **Tracks the trend** against previous runs: new, recurring or fixed root causes.
+
+## Advantages
+
+- **Fewer things to read**: triage a handful of root causes instead of hundreds of failures.
+- **Deterministic and explainable**: the same input always gives the same result, and every group shows the rule that
+  matched. No model, no network, no per-run cost, no data leaving your machine.
+- **Zero runtime dependencies** and a single self-contained HTML file you can attach to a ticket or open offline.
+- **Safe by design**: it never changes your test exit code (unless you opt in to thresholds), never throws into your run,
+  and uses only the documented Playwright reporter API.
+- **AI-ready without lock-in**: copy a brief into whichever assistant you use. Secrets (tokens, keys, emails, URL
+  credentials) are redacted and captured text is labelled as untrusted data.
+- **Extensible**: add your own rules, categories, conventions and redaction patterns without forking.
+- **Built for CI**: job summary table, optional webhook, thresholds, shard merging and trend history.
+- **Works alongside your existing reporters**: it complements the built-in HTML report rather than replacing it.
+
+## How it works (architecture)
+
+```text
+  npx playwright test
+          |
+          v
+  +-----------------------+    onBegin / onError / onEnd (documented API only)
+  |  RcaReporter          |    onTestEnd is intentionally empty; all work happens in onEnd
+  +-----------+-----------+
+              |  suite.allTests() + test.outcome(), final attempt for error details
+              v
+  +-----------------------+
+  |  Collector            |  -> plain test records (status, error, call log, annotations, attachments)
+  +-----------+-----------+
+              v
+  +-----------------------+    ordered rules (built-in + yours), first match wins
+  |  Classifier           |  -> rule, Execution Status, Category, severity, fingerprint, signals
+  +-----------+-----------+
+              v
+  +-----------------------+
+  |  Grouping             |  -> root causes ranked by affected tests, then severity
+  +-----------+-----------+
+              v
+  +-----------------------+    history.json: new / recurring / fixed + first-seen
+  |  History (optional)   |
+  +-----------+-----------+
+              v
+  +--------------------------------------------------------------------------+
+  |  Outputs  (rca-report/)                                                  |
+  |  index.html | rca-report.json | summary.md | ai-context/*.md | history   |
+  |  + optional: GitHub step summary, webhook, threshold checks              |
+  +--------------------------------------------------------------------------+
+```
+
+Every stage is isolated: if one output fails (for example a webhook or an unwritable history file), the others are still
+written and your test run is unaffected.
+
 ## Install
 
 ```bash
 npm i -D @maxsoftlk/playwright-rca-reporter
 ```
 
-Requires Node >= 18 and `@playwright/test` >= 1.40.
+Requires Node >= 18 and `@playwright/test` >= 1.40 (peer dependency). Works in ESM and CommonJS projects and ships its
+own TypeScript types.
 
-## Quick start
+## Add it to your Playwright TypeScript project
+
+Step by step, for an existing project that already has `playwright.config.ts`:
+
+**1. Install**
+
+```bash
+npm i -D @maxsoftlk/playwright-rca-reporter
+```
+
+**2. Register the reporter** in `playwright.config.ts`, keeping the reporters you already use:
 
 ```ts
-// playwright.config.ts
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   reporter: [
-    ['html'], // keep your existing reporters
+    ['list'],
+    ['html', { open: 'never' }], // keep your existing reporters
     ['@maxsoftlk/playwright-rca-reporter', { outputDir: 'rca-report' }],
   ],
 });
 ```
 
-Run your tests, then open `rca-report/index.html`. Works in ESM and CommonJS projects.
-The reporter never changes the exit code of your run (unless you opt in to `thresholds`).
+**3. Ignore the generated folder** in `.gitignore`:
 
-> Passing `--reporter=...` on the CLI replaces the reporters from your config, including this one.
+```gitignore
+rca-report/
+```
+
+**4. Run your tests as usual**
+
+```bash
+npx playwright test
+```
+
+**5. Open the report**
+
+```bash
+open rca-report/index.html        # macOS   (Windows: start ... | Linux: xdg-open ...)
+```
+
+You also get `rca-report/rca-report.json`, `rca-report/summary.md` and one brief per root cause in
+`rca-report/ai-context/` (paste `ai-context/all.md` to cover everything at once).
+
+**6. (Optional) Tune it.** Put options in the reporter entry, or in an `rca.config.mjs` next to your Playwright config
+(`npx playwright-rca init` creates one): your own rules, `aiGuidelines` (project conventions added to every brief),
+`redactPatterns`, `thresholds`, and so on. See [Configuration](#configuration).
+
+**7. (Optional) Add it to CI** and keep the trend between runs: see [CI](#ci) and
+[History and trend](#history-and-trend).
+
+Notes for existing projects:
+
+- Passing `--reporter=...` on the command line **replaces** the reporters from your config, including this one. Use
+  the config file, or list `@maxsoftlk/playwright-rca-reporter` in the CLI value too.
+- Monorepos and multiple projects: use one `outputDir` per Playwright config, or one shared folder with
+  `npx playwright-rca merge`.
+- The reporter does not need browsers, extra services or environment variables to run.
 
 ## What you get
 
@@ -151,6 +282,20 @@ representative failures (error, call log, stack frames, code around the failing 
 With `history.enabled`, each run is appended (keyed by run id, so re-runs are idempotent) to
 `rca-report/history.json`, and groups are marked **new**, **recurring** or **fixed**, with first-seen dates.
 **Persist that file between CI runs** (cache or artifact), otherwise every run looks new.
+
+GitHub Actions example (restore before the tests, save after):
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: rca-report/history.json
+    key: rca-history-${{ github.ref_name }}-${{ github.run_id }}
+    restore-keys: |
+      rca-history-${{ github.ref_name }}-
+- run: npx playwright test
+```
+
+Use a separate history per branch or suite, and merge shards before comparing runs.
 
 ## CI
 
