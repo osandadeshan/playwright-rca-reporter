@@ -1,5 +1,13 @@
 # @maxsoftlk/playwright-rca-reporter
 
+## 0.1.2
+
+### Patch Changes
+
+- 46dcc6c: Add `SECURITY.md` (private vulnerability reporting, scope and known limitations), run `npm audit` in CI, and fix CI/release/Changesets branch settings to include `master`.
+
+  Expand the README: problem statement, how it solves it, advantages, architecture diagram, step-by-step integration into a Playwright TypeScript project, and a GitHub Actions recipe for keeping `history.json`.
+
 ## 0.1.1
 
 - Fix: the `playwright-rca` CLI is now installed (the `bin` path no longer has a leading `./`, which npm silently removed).
