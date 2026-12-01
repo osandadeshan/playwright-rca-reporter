@@ -372,10 +372,10 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 
 The **CI** workflow runs on every push to `main`/`master` and on pull requests:
 
-| Job      | What it checks                                                                                                                                                                                                     |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `verify` | Typecheck, lint, unit tests with coverage gates and the classification-accuracy corpus, bundle (Node 22 and 24, Linux and Windows), `publint`, `attw`, `npm audit --omit=dev`, integration test, packs the tarball |
-| `smoke`  | Installs the packed tarball into fresh ESM and CJS projects and runs a real Playwright suite on Node 18, 20 and 22 with Playwright 1.40.0 and latest (Linux and Windows)                                           |
+| Job      | What it checks                                                                                                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify` | Typecheck, lint, unit tests with coverage gates and the classification-accuracy corpus, bundle (Node 22 and 24, Linux and Windows), `publint`, `attw`, `npm audit --omit=dev`, integration test, packs the tarball                 |
+| `smoke`  | Installs the packed tarball into fresh ESM and CJS projects and runs a real Playwright suite on Node 18, 20 and 22 with Playwright 1.40.0 and latest (Node 18 uses 1.61.0, the newest release that supports it; Linux and Windows) |
 
 Developing this package requires Node >= 22.12; the published package itself supports Node >= 18.
 
