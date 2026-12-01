@@ -6,7 +6,7 @@
 
 ## What this is
 
-`@maxsoftlk/playwright-rca-reporter` — a custom **Playwright reporter** (npm package, MIT; 0.1.0 published, 0.1.1 prepared).
+`@maxsoftlk/playwright-rca-reporter` — a custom **Playwright reporter** (npm package, MIT; 0.1.2 published, 0.1.3 prepared).
 It groups failed / timed-out / interrupted / skipped / flaky tests by **deterministic, rule-based root cause** and writes:
 
 - `rca-report/index.html` — self-contained HTML report (no network, no external assets)
@@ -23,7 +23,7 @@ Zero runtime dependencies. There is intentionally no LLM classifier.
 - Milestones M1–M7 done: core classifier/grouping, HTML/JSON, AI context, history/CI, CLI, packaging, docs, workflows.
 - HTML report uses **design "D"** (dark default, hero + KPI tiles + category bars + expandable table) — see below.
 - Package name/scope: `@maxsoftlk/...` (was `@maxsoft/...` earlier; renamed everywhere). Owner must hold the npm scope `maxsoftlk`.
-- 0.1.0 is live on npm (published by the owner). Version 0.1.1 (README badges + screenshots in `docs/`, `bin` fix) is prepared but **not yet published**. **Never run `npm publish` yourself** — the owner publishes manually (see "Publishing").
+- 0.1.2 is live on npm (published by the owner). Version 0.1.3 (CI/release workflow fixes, smoke script, README releasing section) is prepared but **not yet published**. **Never run `npm publish` yourself** — the owner publishes manually (see "Publishing").
 - Gates last verified green: typecheck, eslint, 205 unit tests (coverage thresholds), integration test (4), `publint`, `attw`.
 
 ## Commands
@@ -123,7 +123,7 @@ The unit-test gate (including the classification-accuracy corpus) runs on **ever
 3. `npm run build && npm run check:package && npm pack --dry-run`, then `npm login`, `npm publish --access public --dry-run`, then publish.
 4. Local publishes must not enable provenance (it only works from CI); `publishConfig` has `access` only and the release workflow sets `NPM_CONFIG_PROVENANCE`. `bin` must be `dist/cli.js` without `./` (npm strips `./` bins).
 5. Automated path: Changesets (`npx changeset`) + `.github/workflows/release.yml` (npm provenance, needs `NPM_TOKEN` or trusted publishing).
-6. CI (`.github/workflows/ci.yml`): Node 18/20/22, min/latest Playwright, Linux + Windows — these combinations have NOT been run locally.
+6. CI (`.github/workflows/ci.yml`): `verify` = build/test on Node 22 + 24 (dev toolchain needs Node >= 22.12), Linux + Windows; `smoke` = `scripts/smoke.mjs` on the packed tarball, Node 18/20/22 x Playwright 1.40.0/latest. Smoke was run locally only on Node 22 (PW 1.40.0 and latest); the other combinations have NOT been run locally. Workflows trigger on `main` and `master`. README has a "Releasing to npm" section with the exact commands.
 
 ## Known limitations (keep README in sync)
 

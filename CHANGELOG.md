@@ -1,5 +1,11 @@
 # @maxsoftlk/playwright-rca-reporter
 
+## 0.1.3
+
+### Patch Changes
+
+- Fix the CI workflow (it only triggered on `main`, so the README badge never showed a status): run on `main` and `master`, build and test on Node 22/24, and smoke-test the packed tarball on Node 18/20/22 with Playwright 1.40.0 and latest on Linux and Windows. Add `npm audit` to CI, fix the release workflow and Changesets base branch, and document the npm release steps in the README.
+
 ## 0.1.2
 
 ### Patch Changes

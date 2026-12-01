@@ -32,7 +32,7 @@ zero runtime dependencies.
 - [Add it to your Playwright TypeScript project](#add-it-to-your-playwright-typescript-project)
 - [What you get](#what-you-get)
 - [The HTML report](#the-html-report) · [Configuration](#configuration) · [AI fix context](#ai-fix-context) ·
-  [History and trend](#history-and-trend) · [CI](#ci) · [CLI](#cli) · [FAQ](#faq-and-troubleshooting) ·
+  [History and trend](#history-and-trend) · [CI](#ci) · [Releasing](#releasing-to-npm-maintainers) · [CLI](#cli) · [FAQ](#faq-and-troubleshooting) ·
   [Limitations](#limitations)
 
 ## The problem
@@ -316,6 +316,68 @@ uncategorized failures; thresholds can only escalate a passing run to failed, ne
 npx playwright test --shard=1/3     # each shard writes its own rca-report/ (upload as artifacts)
 npx playwright-rca merge shard-1 shard-2 shard-3 --out rca-merged
 ```
+
+## Releasing to npm (maintainers)
+
+Versions follow semver and are managed with [Changesets](https://github.com/changesets/changesets). A published version
+can never be overwritten, so always bump the version first.
+
+### One-time setup
+
+1. An npm account with 2FA that owns the `@maxsoftlk` scope (your username, or a free org created at npmjs.com/org/create).
+2. `package.json` already contains `repository`, `homepage` and `bugs`; `bin` must stay `dist/cli.js` (no leading `./`).
+3. For automated releases, add an **`NPM_TOKEN`** repository secret (npm: Access Tokens -> Granular token with
+   read/write on this package, bypassing 2FA for automation) and enable **Settings -> Actions -> General -> Allow GitHub
+   Actions to create and approve pull requests**.
+
+### Manual release
+
+```bash
+# 1. Describe the change (choose patch / minor / major and write a summary)
+npx changeset
+
+# 2. Consume the changeset: bumps package.json and writes CHANGELOG.md
+npx changeset version
+npm install --package-lock-only          # keep package-lock.json in sync
+
+# 3. Verify (typecheck, lint, 205+ unit tests, bundle, package checks)
+npm run build
+npm run test:integration
+npm run check:package
+npm pack --dry-run                       # expect 9 files and no "npm warn" lines
+
+# 4. Commit and push
+git add -A
+git commit -m "chore: release vX.Y.Z"
+git push origin master
+
+# 5. Publish (never with --provenance from a laptop; it only works in CI)
+npm whoami                               # must print your npm username
+npm publish --access public --dry-run
+npm publish --access public              # enter your 2FA code
+
+# 6. Verify and tag
+npm view @maxsoftlk/playwright-rca-reporter version
+git tag vX.Y.Z && git push origin vX.Y.Z
+```
+
+### Automated release (GitHub Actions)
+
+1. Add a changeset to your pull request (`npx changeset`) and merge it into `master`.
+2. The **Release** workflow opens (or updates) a **"chore: version packages"** pull request containing the version bump
+   and changelog.
+3. Merging that pull request builds the package and publishes it to npm with provenance.
+
+### Continuous integration
+
+The **CI** workflow runs on every push to `main`/`master` and on pull requests:
+
+| Job      | What it checks                                                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify` | Typecheck, lint, unit tests with coverage gates and the classification-accuracy corpus, bundle (Node 22 and 24, Linux and Windows), `publint`, `attw`, `npm audit --omit=dev`, integration test, packs the tarball |
+| `smoke`  | Installs the packed tarball into fresh ESM and CJS projects and runs a real Playwright suite on Node 18, 20 and 22 with Playwright 1.40.0 and latest (Linux and Windows)                                           |
+
+Developing this package requires Node >= 22.12; the published package itself supports Node >= 18.
 
 ## CLI
 

@@ -1,11 +1,13 @@
 # Contributing
 
 ```bash
+# Node >= 22.12 is required for development (vitest 5, tsup 9, eslint 10); the published package supports Node >= 18.
 npm install
 npm run build        # runs typecheck + lint + unit tests (with coverage gates), then bundles
 npm test             # unit tests only
 npm run test:integration   # packs the tarball and installs it into temp Playwright projects (needs network)
 npm run check:package      # publint + are-the-types-wrong
+node scripts/smoke.mjs <dir-with-tgz>   # plain-Node end-to-end check of a packed tarball (also run in CI on Node 18/20/22)
 ```
 
 ## Classification accuracy

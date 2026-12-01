@@ -1,18 +1,28 @@
 name: CI
+
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
+  # The dev toolchain (vitest 5, tsup 9, eslint 10) needs Node >= 22.12.
   verify:
-    name: Build + unit tests (Node ${{ matrix.node }}, ${{ matrix.os }})
+    name: Build + test (Node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: [18, 20, 22]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,9 +34,26 @@ jobs:
       - run: npm run build
       - run: npm run check:package
         if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+      # The package has no runtime dependencies; this guards against new vulnerable dependencies.
+      - run: npm audit --omit=dev --audit-level=low
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+      - run: npm run test:integration
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+      - name: Pack tarball for the smoke jobs
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+        run: mkdir -p pack && npm pack --pack-destination pack
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == 22 && matrix.os == 'ubuntu-latest'
+        with:
+          name: tarball
+          path: pack/*.tgz
+          if-no-files-found: error
 
-  integration:
-    name: Integration (Node ${{ matrix.node }}, Playwright ${{ matrix.pw }}, ${{ matrix.os }})
+  # The published package supports Node >= 18 and @playwright/test >= 1.40. Install the packed
+  # tarball into a fresh project on each combination and run the reporter end to end.
+  smoke:
+    name: Smoke (Node ${{ matrix.node }}, Playwright ${{ matrix.pw }}, ${{ matrix.os }})
+    needs: verify
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -39,9 +66,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
-      - run: npx tsup
-      - run: npm run test:integration
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarball
+          path: pack
+      - run: node scripts/smoke.mjs pack
         env:
           PW_VERSION: ${{ matrix.pw }}
