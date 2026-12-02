@@ -3,7 +3,7 @@ name: Release
 # Flow (Changesets):
 #   1. A push to master with pending changesets opens/updates a "chore: version packages" PR (version bump + CHANGELOG).
 #   2. Merging that PR runs `npm run release`: build -> publish to npm (with provenance) -> git tag vX.Y.Z.
-#   3. After a successful publish, a GitHub Release vX.Y.Z is created from the CHANGELOG and the packed .tgz is attached.
+#   3. A final step creates tag vX.Y.Z and the GitHub Release (notes from CHANGELOG, packed .tgz attached) once that version is on npm.
 # The npm version, git tag and GitHub Release always share the version in package.json.
 on:
   push:
@@ -34,24 +34,45 @@ jobs:
           publish: npm run release
           title: 'chore: version packages'
           commit: 'chore: version packages'
-          createGithubReleases: true # release notes come from CHANGELOG.md
+          createGithubReleases: false # the step below creates the tag + Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
 
-      # Runs only when this push actually published to npm.
-      - name: Attach the npm tarball to the GitHub Release
-        if: steps.changesets.outputs.published == 'true'
+      # Creates the git tag + GitHub Release for the version in package.json once it is on npm.
+      # It does not rely on the Changesets action parsing the publish output, and it is idempotent:
+      # if the Release already exists (and has the tarball) or the version is not on npm yet, it does nothing.
+      - name: Ensure the GitHub Release exists (tag, notes, npm tarball)
+        if: steps.changesets.outputs.hasChangesets != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLISHED: ${{ steps.changesets.outputs.publishedPackages }}
         run: |
-          VERSION=$(node -p "JSON.parse(process.env.PUBLISHED)[0].version")
-          NAME=$(node -p "JSON.parse(process.env.PUBLISHED)[0].name")
-          mkdir -p pack && npm pack --pack-destination pack
+          VERSION=$(node -p "require('./package.json').version")
+          NAME=$(node -p "require('./package.json').name")
           TAG="v$VERSION"
-          gh release view "$TAG" >/dev/null 2>&1 || TAG="$NAME@$VERSION"
-          echo "Uploading tarball to release $TAG"
-          gh release upload "$TAG" pack/*.tgz --clobber
+
+          if ! npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is not on npm yet; no release to create."
+            exit 0
+          fi
+
+          mkdir -p pack && npm pack --pack-destination pack
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json assets -q '.assets | length')" = "0" ]; then
+              echo "Release $TAG exists without the tarball; uploading it."
+              gh release upload "$TAG" pack/*.tgz --clobber
+            else
+              echo "Release $TAG already complete."
+            fi
+            exit 0
+          fi
+
+          # Release notes = this version's section of CHANGELOG.md
+          awk -v v="$VERSION" '$0 ~ "^## " v "$" {f=1; next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $VERSION" > notes.md
+
+          echo "Creating release $TAG"
+          gh release create "$TAG" pack/*.tgz --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
