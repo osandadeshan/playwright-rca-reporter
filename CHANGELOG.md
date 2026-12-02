@@ -1,5 +1,11 @@
 # @maxsoftlk/playwright-rca-reporter
 
+## 0.1.5
+
+### Patch Changes
+
+- 65fd4b2: Docs: add a dedicated "Security issues" section to the README that links to `SECURITY.md`, and describe changesets for both manual and automated releases.
+
 ## 0.1.4
 
 ### Patch Changes
