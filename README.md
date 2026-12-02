@@ -30,7 +30,7 @@ searchable HTML report, JSON, a CI summary and a **ready-to-paste fix brief for 
 [Why](#why-this-exists) · [**How to use**](#how-to-use-step-by-step) · [What you get](#what-you-get) ·
 [Configuration](#configuration) · [Custom rules](#custom-rules) · [AI fix context](#ai-fix-context) ·
 [History and trend](#history-and-trend) · [CI](#ci) · [CLI](#cli) · [FAQ](#faq) · [Limitations](#limitations) ·
-[**Publishing to npm**](#publishing-to-npm-maintainers)
+[**Publishing to npm**](#publishing-to-npm-maintainers) · [Security issues](#security-issues) · [License](#license)
 
 ## Why this exists
 
@@ -483,6 +483,12 @@ Several changesets merged before the version PR is merged are combined into one 
 
 Developing this package needs Node >= 22.12. The published package supports Node >= 18.
 
+## Security issues
+
+Found a vulnerability? Please do not open a public issue. Report it privately through GitHub's **Report a vulnerability**
+button on the repository's **Security** tab. Supported versions, scope, response expectations and known limitations are
+in [SECURITY.md](./SECURITY.md).
+
 ## License
 
-MIT. Security issues: see [SECURITY.md](./SECURITY.md).
+MIT. See [LICENSE](./LICENSE).
