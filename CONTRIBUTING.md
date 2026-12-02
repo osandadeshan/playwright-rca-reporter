@@ -36,5 +36,5 @@ tools is in `CLAUDE.md`; update it when behaviour changes.
 
 The package is published as `@maxsoftlk/playwright-rca-reporter`; the publishing account must own the `maxsoftlk` npm scope.
 
-Add a changeset (`npx changeset`) with your PR. Merging the generated "Version Packages" PR publishes through
+Add a changeset (`npx changeset`) with your PR. The maintainer's numbered publishing steps are in the README ("Publishing to npm (maintainers)"). Merging the generated "Version Packages" PR publishes through
 `.github/workflows/release.yml` with npm provenance.

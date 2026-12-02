@@ -188,3 +188,5 @@ This spec is the original intent. The shipped product deliberately differs as fo
 5. **Built-in rules**: 21 (including the `uncategorized` fallback). `onTestEnd` is intentionally empty.
 6. **Deferred**: CODEOWNERS owner suggestion, skip age, tag-based impact score.
 7. **Release**: not published yet; the owner publishes manually (`npm publish --access public`) or via the Changesets workflow.
+8. **CI**: the dev toolchain needs Node >= 22.12, so `verify` runs on Node 22/24 (Linux + Windows); the packed tarball is smoke-tested on Node 18/20/22 and Playwright 1.40.0/latest (Node 18 uses 1.61.0). Workflows trigger on `main` and `master`.
+9. **Docs**: README has a step-by-step "How to use" and "Publishing to npm"; `SECURITY.md`, `CLAUDE.md` and `AGENTS.md` were added.
