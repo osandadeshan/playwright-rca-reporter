@@ -1,5 +1,11 @@
 # @maxsoftlk/playwright-rca-reporter
 
+## 0.1.4
+
+### Patch Changes
+
+- 543936a: Rewrite the README: a before/after "why" table, nine numbered "How to use" steps for an existing Playwright TypeScript project, a files-and-labels reference, and numbered step-by-step npm publishing instructions with a troubleshooting table.
+
 ## 0.1.3
 
 ### Patch Changes
